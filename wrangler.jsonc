@@ -1,0 +1,39 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "translation-checker",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "translation-checker",
+      // Step 3 of the README: paste the id that "npx wrangler d1 create translation-checker" prints
+      "database_id": "PASTE-YOUR-D1-DATABASE-ID-HERE"
+    }
+  ],
+  "queues": {
+    "producers": [{ "binding": "PAGE_QUEUE", "queue": "translation-checker-pages" }],
+    "consumers": [
+      {
+        "queue": "translation-checker-pages",
+        "max_batch_size": 1,
+        "max_batch_timeout": 1,
+        "max_concurrency": 2,
+        "max_retries": 10
+      }
+    ]
+  },
+  "vars": {
+    // Which Claude model checks the pages. claude-opus-5-5 is the most careful; claude-sonnet-5-5 costs less.
+    "MODEL": "claude-opus-5-5",
+    // Step 6 of the README: your Cloudflare Access team domain and the application's AUD tag
+    "ACCESS_TEAM_DOMAIN": "https://YOUR-TEAM.cloudflareaccess.com",
+    "ACCESS_AUD": "PASTE-THE-ACCESS-APPLICATION-AUD-TAG-HERE"
+  },
+  "observability": { "enabled": true }
+}
